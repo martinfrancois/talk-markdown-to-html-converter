@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a rendering or CLI problem.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal Markdown input and command
+      description: A small Markdown sample and the exact command or flags that reproduce the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, operating system and browser (if the issue is in the rendered HTML).
