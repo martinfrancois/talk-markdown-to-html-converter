@@ -7,9 +7,12 @@
 node_modules
 pnpm-lock.yaml
 
-# Input and output of the converter. README and the example input stay tracked.
+# Input and output of the converter. Repo docs and the example input stay tracked.
 *.md
 !README.md
+!CONTRIBUTING.md
+!AGENTS.md
+!.github/pull_request_template.md
 !examples/*.md
 *.html
 !template.html
