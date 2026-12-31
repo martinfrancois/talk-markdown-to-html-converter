@@ -11,38 +11,38 @@ retry storm. Three things to show:</p>
 <li>What the metrics look like after the change</li>
 </ol>
 <div class="markdown-heading" dir="auto"><h2 tabindex="-1" dir="auto" class="heading-element">The naive loop</h2></div>
-<div class="highlight notranslate position-relative overflow-auto" dir="auto"><pre><span class="line"><span style="color:#A0111F">public</span><span style="color:#A0111F"> class</span><span style="color:#702C00"> NaiveClient</span><span style="color:#0E1116"> {</span></span>
-<span class="line"><span style="color:#A0111F">    public</span><span style="color:#0E1116"> Receipt </span><span style="color:#622CBC">charge</span><span style="color:#0E1116">(Payment </span><span style="color:#702C00">payment</span><span style="color:#0E1116">) {</span></span>
-<span class="line"><span style="color:#A0111F">        while</span><span style="color:#0E1116"> (</span><span style="color:#023B95">true</span><span style="color:#0E1116">) {</span></span>
-<span class="line"><span style="color:#A0111F">            try</span><span style="color:#0E1116"> {</span></span>
-<span class="line"><span style="color:#A0111F">                return</span><span style="color:#0E1116"> gateway.</span><span style="color:#622CBC">charge</span><span style="color:#0E1116">(payment);</span></span>
-<span class="line"><span style="color:#0E1116">            } </span><span style="color:#A0111F">catch</span><span style="color:#0E1116"> (GatewayException </span><span style="color:#702C00">e</span><span style="color:#0E1116">) {</span></span>
-<span class="line"><span style="color:#66707B">                // try again, forever</span></span>
-<span class="line"><span style="color:#0E1116">            }</span></span>
-<span class="line"><span style="color:#0E1116">        }</span></span>
-<span class="line"><span style="color:#0E1116">    }</span></span>
-<span class="line"><span style="color:#0E1116">}</span></span>
+<div class="highlight notranslate position-relative overflow-auto" dir="auto"><pre><span class="line"><span style="color:#A0111F">public</span><span style="color:#A0111F"> class</span><span style="color:#702C00"> NaiveClient</span><span style="color:#010409"> {</span></span>
+<span class="line"><span style="color:#A0111F">    public</span><span style="color:#010409"> Receipt </span><span style="color:#512598">charge</span><span style="color:#010409">(Payment </span><span style="color:#702C00">payment</span><span style="color:#010409">) {</span></span>
+<span class="line"><span style="color:#A0111F">        while</span><span style="color:#010409"> (</span><span style="color:#023B95">true</span><span style="color:#010409">) {</span></span>
+<span class="line"><span style="color:#A0111F">            try</span><span style="color:#010409"> {</span></span>
+<span class="line"><span style="color:#A0111F">                return</span><span style="color:#010409"> gateway.</span><span style="color:#512598">charge</span><span style="color:#010409">(payment);</span></span>
+<span class="line"><span style="color:#010409">            } </span><span style="color:#A0111F">catch</span><span style="color:#010409"> (GatewayException </span><span style="color:#702C00">e</span><span style="color:#010409">) {</span></span>
+<span class="line"><span style="color:#59636E">                // try again, forever</span></span>
+<span class="line"><span style="color:#010409">            }</span></span>
+<span class="line"><span style="color:#010409">        }</span></span>
+<span class="line"><span style="color:#010409">    }</span></span>
+<span class="line"><span style="color:#010409">}</span></span>
 <span class="line"></span></pre><div class="zeroclipboard-container">&nbsp;</div></div>
 <div class="markdown-heading" dir="auto"><h2 tabindex="-1" dir="auto" class="heading-element">A retry budget</h2></div>
-<div class="highlight notranslate position-relative overflow-auto" dir="auto"><pre><span class="line"><span style="color:#A0111F">public</span><span style="color:#A0111F"> final</span><span style="color:#A0111F"> class</span><span style="color:#702C00"> RetryBudget</span><span style="color:#0E1116"> {</span></span>
-<span class="line"><span style="color:#A0111F">    private</span><span style="color:#A0111F"> final</span><span style="color:#A0111F"> int</span><span style="color:#0E1116"> maxRetriesPerWindow;</span></span>
-<span class="line"><span style="color:#A0111F">    private</span><span style="color:#A0111F"> final</span><span style="color:#0E1116"> Deque</span><span style="color:#702C00">&#x3C;</span><span style="color:#A0111F">Instant</span><span style="color:#702C00">> </span><span style="color:#0E1116">retries</span><span style="color:#A0111F"> =</span><span style="color:#A0111F"> new</span><span style="color:#0E1116"> ArrayDeque&#x3C;>();</span></span>
+<div class="highlight notranslate position-relative overflow-auto" dir="auto"><pre><span class="line"><span style="color:#A0111F">public</span><span style="color:#A0111F"> final</span><span style="color:#A0111F"> class</span><span style="color:#702C00"> RetryBudget</span><span style="color:#010409"> {</span></span>
+<span class="line"><span style="color:#A0111F">    private</span><span style="color:#A0111F"> final</span><span style="color:#A0111F"> int</span><span style="color:#010409"> maxRetriesPerWindow;</span></span>
+<span class="line"><span style="color:#A0111F">    private</span><span style="color:#A0111F"> final</span><span style="color:#010409"> Deque</span><span style="color:#702C00">&#x3C;</span><span style="color:#A0111F">Instant</span><span style="color:#702C00">> </span><span style="color:#010409">retries</span><span style="color:#A0111F"> =</span><span style="color:#A0111F"> new</span><span style="color:#010409"> ArrayDeque&#x3C;>();</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#A0111F">    public</span><span style="color:#622CBC"> RetryBudget</span><span style="color:#0E1116">(</span><span style="color:#A0111F">int</span><span style="color:#702C00"> maxRetriesPerWindow</span><span style="color:#0E1116">) {</span></span>
-<span class="line"><span style="color:#023B95">        this</span><span style="color:#0E1116">.maxRetriesPerWindow </span><span style="color:#A0111F">=</span><span style="color:#0E1116"> maxRetriesPerWindow;</span></span>
-<span class="line"><span style="color:#0E1116">    }</span></span>
+<span class="line"><span style="color:#A0111F">    public</span><span style="color:#512598"> RetryBudget</span><span style="color:#010409">(</span><span style="color:#A0111F">int</span><span style="color:#702C00"> maxRetriesPerWindow</span><span style="color:#010409">) {</span></span>
+<span class="line"><span style="color:#023B95">        this</span><span style="color:#010409">.maxRetriesPerWindow </span><span style="color:#A0111F">=</span><span style="color:#010409"> maxRetriesPerWindow;</span></span>
+<span class="line"><span style="color:#010409">    }</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#A0111F">    public</span><span style="color:#A0111F"> boolean</span><span style="color:#622CBC"> tryAcquire</span><span style="color:#0E1116">(Instant </span><span style="color:#702C00">now</span><span style="color:#0E1116">) {</span></span>
-<span class="line"><span style="color:#A0111F">        while</span><span style="color:#0E1116"> (</span><span style="color:#A0111F">!</span><span style="color:#0E1116">retries.</span><span style="color:#622CBC">isEmpty</span><span style="color:#0E1116">() </span><span style="color:#A0111F">&#x26;&#x26;</span><span style="color:#0E1116"> retries.</span><span style="color:#622CBC">peekFirst</span><span style="color:#0E1116">().</span><span style="color:#622CBC">isBefore</span><span style="color:#0E1116">(now.</span><span style="color:#622CBC">minusSeconds</span><span style="color:#0E1116">(</span><span style="color:#023B95">60</span><span style="color:#0E1116">))) {</span></span>
-<span class="line"><span style="color:#0E1116">            retries.</span><span style="color:#622CBC">pollFirst</span><span style="color:#0E1116">();</span></span>
-<span class="line"><span style="color:#0E1116">        }</span></span>
-<span class="line"><span style="color:#A0111F">        if</span><span style="color:#0E1116"> (retries.</span><span style="color:#622CBC">size</span><span style="color:#0E1116">() </span><span style="color:#A0111F">>=</span><span style="color:#0E1116"> maxRetriesPerWindow) {</span></span>
-<span class="line"><span style="color:#A0111F">            return</span><span style="color:#023B95"> false</span><span style="color:#0E1116">;</span></span>
-<span class="line"><span style="color:#0E1116">        }</span></span>
-<span class="line"><span style="color:#0E1116">        retries.</span><span style="color:#622CBC">addLast</span><span style="color:#0E1116">(now);</span></span>
-<span class="line"><span style="color:#A0111F">        return</span><span style="color:#023B95"> true</span><span style="color:#0E1116">;</span></span>
-<span class="line"><span style="color:#0E1116">    }</span></span>
-<span class="line"><span style="color:#0E1116">}</span></span>
+<span class="line"><span style="color:#A0111F">    public</span><span style="color:#A0111F"> boolean</span><span style="color:#512598"> tryAcquire</span><span style="color:#010409">(Instant </span><span style="color:#702C00">now</span><span style="color:#010409">) {</span></span>
+<span class="line"><span style="color:#A0111F">        while</span><span style="color:#010409"> (</span><span style="color:#A0111F">!</span><span style="color:#010409">retries.</span><span style="color:#512598">isEmpty</span><span style="color:#010409">() </span><span style="color:#A0111F">&#x26;&#x26;</span><span style="color:#010409"> retries.</span><span style="color:#512598">peekFirst</span><span style="color:#010409">().</span><span style="color:#512598">isBefore</span><span style="color:#010409">(now.</span><span style="color:#512598">minusSeconds</span><span style="color:#010409">(</span><span style="color:#023B95">60</span><span style="color:#010409">))) {</span></span>
+<span class="line"><span style="color:#010409">            retries.</span><span style="color:#512598">pollFirst</span><span style="color:#010409">();</span></span>
+<span class="line"><span style="color:#010409">        }</span></span>
+<span class="line"><span style="color:#A0111F">        if</span><span style="color:#010409"> (retries.</span><span style="color:#512598">size</span><span style="color:#010409">() </span><span style="color:#A0111F">>=</span><span style="color:#010409"> maxRetriesPerWindow) {</span></span>
+<span class="line"><span style="color:#A0111F">            return</span><span style="color:#023B95"> false</span><span style="color:#010409">;</span></span>
+<span class="line"><span style="color:#010409">        }</span></span>
+<span class="line"><span style="color:#010409">        retries.</span><span style="color:#512598">addLast</span><span style="color:#010409">(now);</span></span>
+<span class="line"><span style="color:#A0111F">        return</span><span style="color:#023B95"> true</span><span style="color:#010409">;</span></span>
+<span class="line"><span style="color:#010409">    }</span></span>
+<span class="line"><span style="color:#010409">}</span></span>
 <span class="line"></span></pre><div class="zeroclipboard-container">&nbsp;</div></div>
 <div class="markdown-heading" dir="auto"><h2 tabindex="-1" dir="auto" class="heading-element">Wiring it in</h2></div>
 <ul>
